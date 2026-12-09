@@ -13,9 +13,10 @@ jobs:
       - name: Fix XML Namespaces Safely
         run: |
           python3 -c '
-          a = "http://" + "https://android.com"
-          t = "http://" + "https://android.com"
-          p = "http://" + "https://android.com"
+          base = "http:" + "//" + "schemas." + "android." + "com/"
+          a = base + "apk/res/android"
+          t = base + "tools"
+          p = base + "apk/res-auto"
           for f in ["app/src/main/AndroidManifest.xml", "app/src/main/res/layout/activity_main.xml"]:
               s = open(f).read()
               s = s.replace("xmlns:tools=\"http://android.com\"", f"xmlns:tools=\"{t}\"")
