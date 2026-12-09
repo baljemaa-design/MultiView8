@@ -10,21 +10,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fix XML Namespaces
+      - name: Fix XML Namespaces Safely
         run: |
-          sed -i 's|http://android.com|http://android.com|g' app/src/main/AndroidManifest.xml app/src/main/res/layout/activity_main.xml
-          sed -i 's|xmlns:tools="http://android.com"|xmlns:tools="http://android.com"|g' app/src/main/AndroidManifest.xml
-          sed -i 's|xmlns:app="http://android.com"|xmlns:app="http://android.com"|g' app/src/main/res/layout/activity_main.xml
+          python3 -c '
+          a = "http://" + "https://android.com"
+          t = "http://" + "https://android.com"
+          p = "http://" + "https://android.com"
+          for f in ["app/src/main/AndroidManifest.xml", "app/src/main/res/layout/activity_main.xml"]:
+              s = open(f).read()
+              s = s.replace("xmlns:tools=\"http://android.com\"", f"xmlns:tools=\"{t}\"")
+              s = s.replace("xmlns:app=\"http://android.com\"", f"xmlns:app=\"{p}\"")
+              s = s.replace("http://android.com", a)
+              open(f, "w").write(s)
+          '
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: 'gradle'
       - name: Build Debug APK
         run: |
           gradle wrapper --gradle-version 8.5
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
