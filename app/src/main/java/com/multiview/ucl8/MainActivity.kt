@@ -31,7 +31,6 @@ class MainActivity : AppCompatActivity() {
 
     private val defaultUrls = List(8) { "https://mux.dev" }
 
-    // اختيار ملف M3U من ذاكرة الهاتف
     private val pickM3uFile = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
             try {
@@ -98,7 +97,6 @@ class MainActivity : AppCompatActivity() {
             playerViews[i].player = player
             playerViews[i].useController = false
             playerViews[i].setOnClickListener { enterFullScreen(i) }
-            // الضغط المطول على أي شاشة يفتح قائمة القنوات لتعيين قناة لها مباشرة
             playerViews[i].setOnLongClickListener {
                 if (channelList.isNotEmpty()) showChannelPickerForScreen(i)
                 else showM3uMenuDialog()
@@ -118,13 +116,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle("إدارة قائمة قنوات M3U")
             .setItems(options) { _, which ->
                 when (which) {
-                    0 -> {
-                        if (channelList.isEmpty()) {
-                            Toast.makeText(this, "القائمة فارغة! قم بتحميل رابط أو ملف M3U أولاً", Toast.LENGTH_SHORT).show()
-                        } else {
-                            showScreenSelectorDialog()
-                        }
-                    }
+                    0 -> if (channelList.isEmpty()) Toast.makeText(this, "القائمة فارغة!", Toast.LENGTH_SHORT).show() else showScreenSelectorDialog()
                     1 -> showM3uUrlInputDialog()
                     2 -> pickM3uFile.launch("*/*")
                 }
@@ -132,7 +124,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showM3uUrlInputDialog() {
-        val input = EditText(this).apply { hint = "ضع رابط M3U هنا (http://...)" }
+        val input = EditText(this).apply { hint = "ضع رابط M3U هنا" }
         AlertDialog.Builder(this)
             .setTitle("إدخال رابط M3U")
             .setView(input)
@@ -156,39 +148,32 @@ class MainActivity : AppCompatActivity() {
 
     private fun parseAndSaveM3u(content: String) {
         val parsed = mutableListOf<ChannelItem>()
-        val lines = content.lines()
         var currentName = "قناة بدون اسم"
-
-        for (line in lines) {
+        for (line in content.lines()) {
             val trimmed = line.trim()
             if (trimmed.startsWith("#EXTINF:", ignoreCase = true)) {
                 val commaIdx = trimmed.lastIndexOf(',')
-                if (commaIdx != -1 && commaIdx < trimmed.length - 1) {
-                    currentName = trimmed.substring(commaIdx + 1).trim()
-                }
+                if (commaIdx != -1 && commaIdx < trimmed.length - 1) currentName = trimmed.substring(commaIdx + 1).trim()
             } else if (trimmed.startsWith("http", ignoreCase = true)) {
                 parsed.add(ChannelItem(currentName, trimmed))
                 currentName = "قناة بدون اسم"
             }
         }
-
         if (parsed.isNotEmpty()) {
             channelList = parsed
-            getSharedPreferences("StreamPrefs", Context.MODE_PRIVATE).edit()
-                .putString("saved_m3u_raw", content).apply()
+            getSharedPreferences("StreamPrefs", Context.MODE_PRIVATE).edit().putString("saved_m3u_raw", content).apply()
             Toast.makeText(this, "تم تحميل ${parsed.size} قناة بنجاح!", Toast.LENGTH_LONG).show()
             showScreenSelectorDialog()
         } else {
-            Toast.makeText(this, "لم يتم العثور على قنوات صالحة في الملف", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "لم يتم العثور على قنوات صالحة", Toast.LENGTH_LONG).show()
         }
     }
 
     private fun loadSavedM3u() {
         val raw = getSharedPreferences("StreamPrefs", Context.MODE_PRIVATE).getString("saved_m3u_raw", "") ?: ""
         if (raw.isNotEmpty()) {
-            val lines = raw.lines()
             var currentName = "قناة"
-            for (line in lines) {
+            for (line in raw.lines()) {
                 val trimmed = line.trim()
                 if (trimmed.startsWith("#EXTINF:", ignoreCase = true)) {
                     val commaIdx = trimmed.lastIndexOf(',')
@@ -202,32 +187,20 @@ class MainActivity : AppCompatActivity() {
 
     private fun showScreenSelectorDialog() {
         val screens = Array(8) { "الشاشة رقم ${it + 1}" }
-        AlertDialog.Builder(this)
-            .setTitle("اختر الشاشة التي تريد تغيير قناتها")
-            .setItems(screens) { _, screenIdx ->
-                showChannelPickerForScreen(screenIdx)
-            }.show()
+        AlertDialog.Builder(this).setTitle("اختر الشاشة").setItems(screens) { _, screenIdx -> showChannelPickerForScreen(screenIdx) }.show()
     }
 
     private fun showChannelPickerForScreen(screenIndex: Int) {
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(24, 16, 24, 16)
-        }
-        val searchBox = EditText(this).apply { hint = "🔍 ابحث عن اسم القناة (مثل: beIN)..." }
+        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24, 16, 24, 16) }
+        val searchBox = EditText(this).apply { hint = "🔍 ابحث عن اسم القناة..." }
         val listView = ListView(this)
         layout.addView(searchBox)
         layout.addView(listView)
 
         var filtered = channelList.toList()
-        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, filtered.map { it.name })
-        listView.adapter = adapter
+        listView.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, filtered.map { it.name })
 
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("اختر قناة للشاشة ${screenIndex + 1}")
-            .setView(layout)
-            .setNegativeButton("إغلاق", null)
-            .create()
+        val dialog = AlertDialog.Builder(this).setTitle("اختر قناة للشاشة ${screenIndex + 1}").setView(layout).setNegativeButton("إغلاق", null).create()
 
         searchBox.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
@@ -241,3 +214,22 @@ class MainActivity : AppCompatActivity() {
 
         listView.setOnItemClickListener { _, _, pos, _ ->
             val selected = filtered[pos]
+            saveSingleUrl(screenIndex, selected.url)
+            players[screenIndex].apply {
+                setMediaItem(MediaItem.fromUri(selected.url))
+                prepare()
+                play()
+            }
+            Toast.makeText(this, "تم تشغيل ${selected.name}", Toast.LENGTH_SHORT).show()
+            dialog.dismiss()
+        }
+        dialog.show()
+    }
+
+    private fun enterFullScreen(index: Int) {
+        activeIndex = index
+        gridContainer.visibility = View.GONE
+        topControls.visibility = View.GONE
+        fullScreenContainer.visibility = View.VISIBLE
+
+        playerViews[index].player = null
