@@ -1,1 +1,78 @@
-app/src/main/res/layout/activity_main.xml
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://android.com"
+    xmlns:app="http://android.com"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    android:keepScreenOn="true">
+
+    <!-- شبكة الـ 8 شاشات (4 أعمدة × صفين) -->
+    <GridLayout
+        android:id="@+id/gridContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:columnCount="4"
+        android:rowCount="2">
+
+        <androidx.media3.ui.PlayerView android:id="@+id/pv1" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="1dp" app:resize_mode="fill"/>
+        <androidx.media3.ui.PlayerView android:id="@+id/pv2" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="1dp" app:resize_mode="fill"/>
+        <androidx.media3.ui.PlayerView android:id="@+id/pv3" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="1dp" app:resize_mode="fill"/>
+        <androidx.media3.ui.PlayerView android:id="@+id/pv4" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="1dp" app:resize_mode="fill"/>
+        <androidx.media3.ui.PlayerView android:id="@+id/pv5" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="1dp" app:resize_mode="fill"/>
+        <androidx.media3.ui.PlayerView android:id="@+id/pv6" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="1dp" app:resize_mode="fill"/>
+        <androidx.media3.ui.PlayerView android:id="@+id/pv7" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="1dp" app:resize_mode="fill"/>
+        <androidx.media3.ui.PlayerView android:id="@+id/pv8" android:layout_width="0dp" android:layout_height="0dp" android:layout_columnWeight="1" android:layout_rowWeight="1" android:layout_margin="1dp" app:resize_mode="fill"/>
+    </GridLayout>
+
+    <!-- زر عائم لإدخال الروابط الـ 8 -->
+    <Button
+        android:id="@+id/btnEditUrls"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="8dp"
+        android:background="#88000000"
+        android:text="⚙️ الروابط"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp" />
+
+    <!-- شاشة التكبير الكامل -->
+    <FrameLayout
+        android:id="@+id/fullScreenContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <androidx.media3.ui.PlayerView
+            android:id="@+id/fullScreenPlayerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:resize_mode="fit" />
+
+        <!-- أزرار التحكم بالدقة والعودة للشبكة -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_margin="12dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnQuality"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:background="#AA000000"
+                android:text="الدقة: تلقائي"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnBackGrid"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="#AAFF0000"
+                android:text="تصغير (8 شاشات)"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>
